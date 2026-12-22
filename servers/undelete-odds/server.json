@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "uk.co.berkshireitservices/undelete-odds",
+  "title": "Undelete Odds",
+  "description": "Can I get my deleted file back? Recovery odds, what to stop doing and where to look first.",
+  "version": "1.0.0",
+  "websiteUrl": "https://berkshireitservices.co.uk/tools/undelete-odds/",
+  "repository": {
+    "url": "https://github.com/markkirby125/berkshire-it-mcp-servers",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://berkshireitservices.co.uk/mcp/undelete-odds"
+    }
+  ]
+}
