@@ -9,10 +9,10 @@ Four free, hosted MCP servers for Claude, ChatGPT, Cursor, VS Code and other AI 
 
 | Server | What it answers | Address (Streamable HTTP) |
 | --- | --- | --- |
-| Undelete Odds | Can I get my deleted file back, and what should I stop doing? | `https://berkshireitservices.co.uk/mcp/undelete-odds` |
-| Scam First Hour UK | I've just been scammed. What do I do, in what order? | `https://berkshireitservices.co.uk/mcp/scam-first-hour-uk` |
-| British House Wi-Fi Planner | Which rooms will have weak Wi-Fi, and where should the router go? | `https://berkshireitservices.co.uk/mcp/british-house-wifi-planner` |
-| Old PC Goodbye | How do I sell, donate or recycle an old PC or Mac safely? | `https://berkshireitservices.co.uk/mcp/old-pc-goodbye` |
+| [Undelete Odds](https://berkshireitservices.co.uk/tools/undelete-odds/) | Can I get my deleted file back, and what should I stop doing? | `https://berkshireitservices.co.uk/mcp/undelete-odds` |
+| [Scam First Hour UK](https://berkshireitservices.co.uk/tools/scam-first-hour-uk/) | I've just been scammed. What do I do, in what order? | `https://berkshireitservices.co.uk/mcp/scam-first-hour-uk` |
+| [British House Wi-Fi Planner](https://berkshireitservices.co.uk/tools/british-house-wifi-planner/) | Which rooms will have weak Wi-Fi, and where should the router go? | `https://berkshireitservices.co.uk/mcp/british-house-wifi-planner` |
+| [Old PC Goodbye](https://berkshireitservices.co.uk/tools/old-pc-goodbye/) | How do I sell, donate or recycle an old PC or Mac safely? | `https://berkshireitservices.co.uk/mcp/old-pc-goodbye` |
 
 There is nothing to install, no sign-up and no API key. The tools only read what you choose and answer from fixed rules. They change nothing on your devices or accounts.
 

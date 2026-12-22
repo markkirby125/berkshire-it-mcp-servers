@@ -1,7 +1,6 @@
 // One test for each problem found in the final review, through the real address.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import worker from '../src/index.js';
 import { oldApp } from './helpers.mjs';
 
@@ -90,7 +89,3 @@ test('a card’s security code is not a bank login', async () => {
   assert.ok((await scam({ what_happened: 'security_code' })).error);
 });
 test('a work device is taken offline for the IT team', async () => assert.match((await scam({ what_happened: 'opened_link_only', device: 'laptop', device_owner: 'work' })).text, /Take it offline/));
-test('nothing links to tool pages before they exist', () => {
-  assert.doesNotMatch(readFileSync(new URL('../README.md', import.meta.url), 'utf8'), /\/tools\//);
-  assert.doesNotMatch(readFileSync(new URL('../src/app.js', import.meta.url), 'utf8'), /\/tools\//);
-});

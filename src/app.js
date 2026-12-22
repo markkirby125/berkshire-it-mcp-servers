@@ -26,7 +26,7 @@ const problem = (status, code, message, headers = {}) => new Response(JSON.strin
 
 function buildServer(def) {
   const server = new McpServer(
-    { name: def.slug, title: def.title, version: def.version, description: def.description, websiteUrl: `${SITE}/` },
+    { name: def.slug, title: def.title, version: def.version, description: def.description, websiteUrl: `${SITE}/tools/${def.slug}/` },
     { instructions: def.instructions, capabilities: { tools: { listChanged: false } } },
   );
   for (const tool of def.tools) {
