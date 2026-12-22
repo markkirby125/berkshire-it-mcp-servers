@@ -11,21 +11,38 @@ const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 // "Hard Drive" -> hard_drive, "12" -> 12, true -> yes. Dates are left alone.
 // tidy.aliases gives extra spellings for a field, tidy.lists the fields that take a list.
+const wordOf = (value) => String(value).trim().toLowerCase().replace(/['’]/g, '').replace(/[\s_-]+/g, '_');
+
+function aliasFor(tidy, field, word) {
+  // Own fields only: a name such as "valueOf" must not reach JavaScript's built-ins.
+  const extra = tidy.aliases && Object.hasOwn(tidy.aliases, field) ? tidy.aliases[field] : undefined;
+  if (typeof extra === 'function') return extra(word);
+  return extra && Object.hasOwn(extra, word) ? extra[word] : undefined;
+}
+
 export function normaliseArguments(value, tidy = {}, field = '', depth = 0) {
-  if (typeof value === 'boolean') return value ? 'yes' : 'no';
-  if (typeof value === 'string' || typeof value === 'number') {
+  if (['string', 'number', 'boolean'].includes(typeof value)) {
     const text = String(value).trim();
     if (DATE.test(text)) return text;
-    const word = text.toLowerCase().replace(/['’]/g, '').replace(/[\s_-]+/g, '_');
-    const extra = tidy.aliases?.[field];
-    const known = typeof extra === 'function' ? extra(word) : extra && Object.hasOwn(extra, word) ? extra[word] : undefined;
+    const word = wordOf(value);
+    const shared = Object.hasOwn(ALIASES, word) ? ALIASES[word] : word;
+    const known = aliasFor(tidy, field, word) ?? aliasFor(tidy, field, shared);
     if (known !== undefined) return known;
     if (typeof value === 'number') return value;
-    if (/^\d{1,6}$/.test(text)) return Number(text);
-    return Object.hasOwn(ALIASES, word) ? ALIASES[word] : word;
+    return /^\d{1,6}$/.test(text) ? Number(text) : shared;
   }
   if (depth > 6 || value === null || typeof value !== 'object') return value;
-  if (Array.isArray(value)) return value.map((v) => normaliseArguments(v, tidy, field, depth + 1));
+  if (Array.isArray(value)) {
+    // Different words for one choice ("PIN" and "OTP") count once. The same word twice is left to be refused.
+    const from = new Map();
+    return value.map((v) => [v, normaliseArguments(v, tidy, field, depth + 1)]).filter(([raw, out]) => {
+      if (typeof raw !== 'string' || typeof out !== 'string') return true;
+      const word = wordOf(raw);
+      if (from.has(out) && from.get(out) !== word) return false;
+      from.set(out, word);
+      return true;
+    }).map(([, out]) => out);
+  }
   return Object.fromEntries(Object.entries(value).map(([k, v]) => {
     const list = tidy.lists?.includes(k) && typeof v === 'string' ? [v] : v;
     return [k, normaliseArguments(list, tidy, k, depth + 1)];

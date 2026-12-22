@@ -12,21 +12,24 @@ const room = z.strictObject({
 });
 const rooms = z.array(room, { error: missing('Send a list of rooms, each with room, walls and floors.') }).min(1, 'List at least one room.').max(20, 'List up to 20 rooms.').describe('Rooms to check');
 // "1930s", "60s", 1985, "Victorian" and "new build" all find their era.
+// Only a clear answer counts: "1930s, modernised" and "00s" are asked about, not guessed.
 export function eraOf(word) {
-  if (/victorian|edwardian|georgian|tudor|pre_war|pre_1945|before_1945/.test(word)) return 'before_1945';
-  if (/new|modern/.test(word)) return '1980_onwards';
-  const found = word.match(/^(\d{4})s?$/)?.[1] ?? (/^\d0s$/.test(word) ? `19${word.slice(0, 2)}` : undefined);
+  if (/^(victorian|edwardian|georgian|tudor|pre_war|pre_1945)(_(house|terrace|semi|cottage|flat|era))?$/.test(word)) return 'before_1945';
+  if (/^(new|newer|modern|new_build|brand_new)$/.test(word)) return '1980_onwards';
   if (word === '1945_1979') return '1945_to_1979';
-  if (!found) return undefined;
-  return Number(found) < 1945 ? 'before_1945' : Number(found) < 1980 ? '1945_to_1979' : '1980_onwards';
+  const year = Number(word.match(/^(\d{4})s?$/)?.[1] ?? (/^[3-9]0s$/.test(word) ? `19${word.slice(0, 2)}` : NaN));
+  if (Number.isNaN(year)) return undefined;
+  return year < 1945 ? 'before_1945' : year < 1980 ? '1945_to_1979' : '1980_onwards';
 }
+
+const ROOM_NAMES = { loft: 'loft_room', attic: 'loft_room', office: 'study', lounge: 'living_room', front_room: 'living_room', sitting_room: 'living_room', hallway: 'hall', bedroom: 'main_bedroom', bedroom_1: 'main_bedroom', master_bedroom: 'main_bedroom', back_bedroom: 'bedroom_2', basement: 'cellar' };
 const tidy = {
   aliases: {
     built: eraOf,
     home: { semi: 'house', semi_detached: 'house', semi_detached_house: 'house', detached: 'house', detached_house: 'house', terrace: 'house', terraced: 'house', terraced_house: 'house', bungalow: 'house', cottage: 'house', maisonette: 'flat', apartment: 'flat' },
     wall_type: { stud: 'plasterboard', single_brick: 'brick', breeze_block: 'block', concrete_block: 'block' },
-    room: { loft: 'loft_room', attic: 'loft_room', office: 'study', lounge: 'living_room', front_room: 'living_room', sitting_room: 'living_room', hallway: 'hall', bedroom: 'main_bedroom', bedroom_1: 'main_bedroom', master_bedroom: 'main_bedroom', back_bedroom: 'bedroom_2', shed: 'garden_office', summer_house: 'garden_office', basement: 'cellar' },
-    spot: { lounge: 'living_room', front_room: 'living_room', sitting_room: 'living_room', hallway: 'hall', office: 'study', loft: 'loft_room' },
+    room: { ...ROOM_NAMES, shed: 'garden_office', summer_house: 'garden_office' },
+    spot: ROOM_NAMES,
   },
 };
 
@@ -57,7 +60,7 @@ export default {
       description: 'Ranks two to four places the router could go in a British home, best first. Every spot must list the same rooms.',
       schema: z.strictObject({
         ...home,
-        spots: z.array(z.strictObject({ spot: choice(ROOMS, 'Room the router would go in'), rooms }), { error: missing('Send a list of two to four router spots, each with spot and rooms.') })
+        spots: z.array(z.strictObject({ spot: choice(ROOMS.filter((r) => r !== 'garden_office'), 'Room the router would go in'), rooms }), { error: missing('Send a list of two to four router spots, each with spot and rooms.') })
           .min(2, 'Send at least two router spots.').max(4, 'Send up to four router spots.').describe('Router spots to compare, each with the walls and floors to every room from there'),
       }),
       tidy,

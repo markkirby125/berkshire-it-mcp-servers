@@ -17,7 +17,7 @@ export default {
         what_happened: choices(OPTIONS.what_happened, 'Everything that happened, one or more. shared_bank_login covers a bank password, PIN or a one-time code from the bank. remote_access covers screen sharing'),
         still_happening: choice(OPTIONS.still_happening, 'Whether they are still on the phone to the scammer, or the scammer is still connected to a device'),
         device: optionalChoice(OPTIONS.device, 'Device the scammer got into or the link was opened on. Use none if no device was involved'),
-        device_owner: optionalChoice(OPTIONS.device_owner, 'Whose device it is'),
+        device_owner: optionalChoice(OPTIONS.device_owner, 'Whose device it is, from the point of view of the person who was scammed. Use mine if it is theirs'),
         other_safe_device: optionalChoice(OPTIONS.other_safe_device, 'Whether they have another phone, tablet or computer the scammer has not touched'),
         nation: optionalChoice(OPTIONS.nation, 'Which part of the UK they are in'),
         helping_someone: optionalChoice(OPTIONS.helping_someone, 'Yes if the person asking is helping someone else', 'no'),
@@ -25,7 +25,7 @@ export default {
       tidy: {
         lists: ['what_happened'],
         aliases: {
-          what_happened: { one_time_code: 'shared_bank_login', otp: 'shared_bank_login', shared_one_time_code: 'shared_bank_login', security_code: 'shared_bank_login', pin: 'shared_bank_login', shared_pin: 'shared_bank_login', screen_sharing: 'remote_access', sent_money: 'paid_someone', gift_cards: 'read_out_gift_card_codes', clicked_link: 'opened_link_only', opened_link: 'opened_link_only', not_sure: 'something_else_or_not_sure', other: 'something_else_or_not_sure' },
+          what_happened: { one_time_code: 'shared_bank_login', otp: 'shared_bank_login', shared_one_time_code: 'shared_bank_login', card_security_code: 'shared_card_details', cvv: 'shared_card_details', pin: 'shared_bank_login', shared_pin: 'shared_bank_login', screen_sharing: 'remote_access', sent_money: 'paid_someone', gift_cards: 'read_out_gift_card_codes', clicked_link: 'opened_link_only', opened_link: 'opened_link_only', not_sure: 'something_else_or_not_sure', other: 'something_else_or_not_sure' },
           still_happening: { yes: 'not_sure', no: 'neither', on_call: 'on_the_call', on_the_phone: 'on_the_call', connected: 'still_connected' },
           device: { laptop: 'computer', pc: 'computer', mac: 'computer', windows_pc: 'computer', phone: 'phone_or_tablet', iphone: 'phone_or_tablet', ipad: 'phone_or_tablet', tablet: 'phone_or_tablet', android: 'phone_or_tablet', mobile: 'phone_or_tablet', landline: 'none' },
           device_owner: { work: 'work_or_school', school: 'work_or_school', relative: 'someone_elses', someone_else: 'someone_elses' },

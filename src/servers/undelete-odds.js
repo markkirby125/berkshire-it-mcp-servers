@@ -26,7 +26,7 @@ export default {
         aliases: {
           what_happened: { deleted: 'not_sure', permanently_deleted: 'bin_emptied', deleted_for_good: 'bin_emptied', overwritten: 'saved_over', reset: 'reset_or_reinstalled', factory_reset: 'reset_or_reinstalled', broken: 'device_broken_or_wet', wet: 'device_broken_or_wet' },
           where: { iphone: 'iphone_ipad', ipad: 'iphone_ipad', pc: 'windows_pc', windows: 'windows_pc', windows_laptop: 'windows_pc', macbook: 'mac', imac: 'mac', sd_card: 'memory_card', usb: 'usb_stick', usb_drive: 'usb_stick', memory_stick: 'usb_stick', android_phone: 'android' },
-          cloud: { icloud: 'icloud_drive', work: 'work_or_school', school: 'work_or_school' },
+          cloud: { work: 'work_or_school', school: 'work_or_school' },
         },
       },
       run: estimateRecoveryOdds,

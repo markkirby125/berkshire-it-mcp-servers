@@ -128,21 +128,22 @@ export function buildChecklist(input) {
   const passOn = plan === 'sell' || plan === 'donate' || plan === 'give_away';
   const uses = (name) => accounts.includes(name) || accounts.includes('not_sure');
   const maybe = (name, text) => (accounts.includes(name) ? text : `If you use one: ${text.charAt(0).toLowerCase()}${text.slice(1)}`);
+  const isMine = owner === 'mine';
   const mac12Maybe = system === 'macos_not_sure' && mac !== 'intel_older';
   const steps = [];
   const sources = [];
 
   if (swollen === 'not_sure') { steps.push(batteryCheck()); sources.push('swollen_battery'); }
   if (state === 'not_sure') steps.push(step('try_starting', 'See if it starts', 'Plug it in, leave it for half an hour, then press the power button. If it starts normally, say so, because there is an easier way to wipe it. If nothing happens at all, say that too.'));
+  if (state === 'dead_screen') steps.push(step('connect_monitor', 'Plug it into a TV or monitor', 'Use an HDMI or similar cable. The picture may appear by itself. If not, on Windows press the Windows key and P, then the down arrow and Enter.'));
   if (starts && (system === 'windows_not_sure' || system === 'other_or_not_sure' || mac12Maybe)) {
     steps.push(step('find_version', 'Find out which system it runs', system === 'other_or_not_sure' ? 'Look for a Windows, Apple or Chrome logo when it starts. Then ask again, because most have a built-in way to wipe them.'
       : mac12Maybe ? 'Open the Apple menu, then About This Mac. If it says macOS 12 or later, ask again, because there may be a quicker way to erase it.'
         : 'Press the Windows key and R, type winver and press Enter. Then ask again, because Windows 8 and later have a built-in reset.'));
   }
   if (owner === 'inherited_estate_settled') steps.push(step('get_agreement', 'Check the family has everything', 'Ask the executor and close family before you wipe it, because this can’t be undone.'));
-  if (owner === 'inherited_estate_settled' && isMac(system)) { steps.push(step('check_apple_lock', 'Check you can sign out of their Apple Account', 'Erasing or signing out may ask for their Apple password. If you don’t know it, ask Apple about removing the lock before you sell or give away the Mac. Apple will want to see a death certificate.')); sources.push('apple_after_death'); }
+  if (owner === 'inherited_estate_settled' && isMac(system) && !wipe.destroy) { steps.push(step('check_apple_lock', 'Check you can sign out of their Apple Account', 'Erasing or signing out may ask for their Apple password. If you don’t know it, ask Apple about removing the lock before you sell or give away the Mac. Apple will want to see a death certificate.')); sources.push('apple_after_death'); }
   if (owner === 'relative_or_friend') steps.push(step('get_agreement', 'Check the owner agrees', 'Make sure they are happy for it to be wiped and have everything they need from it.'));
-  if (state === 'dead_screen') steps.push(step('connect_monitor', 'Plug it into a TV or monitor', 'Use an HDMI or similar cable. The picture may appear by itself. If not, on Windows press the Windows key and P, then the down arrow and Enter.'));
   steps.push(backedUp === 'yes'
     ? step('back_up', 'Check your backup', 'Open a few photos and documents from the backup on another device, so you know it works.')
     : step('back_up', 'Back up your files', 'Copy your photos, documents, bookmarks and saved emails to a separate drive or cloud account. Then open a few from the backup to check it works.'));
@@ -151,25 +152,25 @@ export function buildChecklist(input) {
   steps.push(step('check_codes', 'Check sign-in codes reach another device', 'If this computer approves sign-ins or shows codes, move that to your phone first.'));
   sources.push('before_selling');
 
+  if (starts && system !== 'chromebook' && uses('adobe')) { steps.push(step('deactivate_adobe', 'Sign out of Adobe apps', maybe('adobe', 'Open any Adobe app, then Help, then Sign Out. This signs you out of all Adobe apps on this computer.'))); sources.push('adobe'); }
+  if (starts && system !== 'chromebook' && uses('other_paid_software')) steps.push(step('free_licences', 'Free up other paid software', maybe('other_paid_software', 'Sign out of or deactivate it, and keep the licence keys.')));
+  if (starts && windows && (accounts.includes('itunes') || accounts.includes('apple_account'))) { steps.push(step('sign_out_apple', 'Sign out of iTunes and iCloud', 'In iTunes, choose Account, Authorisations, Deauthorise This Computer. If you have iCloud for Windows, open it and sign out.')); sources.push('mac_older'); }
+
   if (!wipe.destroy) {
     if (windows && system !== 'windows_8') {
       steps.push(step('find_bitlocker_key', 'Find the BitLocker key', 'The reset may ask for it. On another device, sign in at account.microsoft.com/devices/recoverykey.'));
     }
-    if (starts && system !== 'chromebook' && uses('adobe')) { steps.push(step('deactivate_adobe', 'Sign out of Adobe apps', maybe('adobe', 'Open any Adobe app, then Help, then Sign Out. This signs you out of all Adobe apps on this computer.'))); sources.push('adobe'); }
-    if (starts && system !== 'chromebook' && uses('other_paid_software')) steps.push(step('free_licences', 'Free up other paid software', maybe('other_paid_software', 'Sign out of or deactivate it, and keep the licence keys.')));
-    if (starts && windows && (accounts.includes('itunes') || accounts.includes('apple_account'))) { steps.push(step('sign_out_apple', 'Sign out of iTunes and iCloud', 'In iTunes, choose Account, Authorisations, Deauthorise This Computer. If you have iCloud for Windows, open it and sign out.')); sources.push('mac_older'); }
     if (windows) steps.push(step('check_second_drive', 'Check for a second drive', 'Some PCs have two drives. If the reset asks, choose to remove files from all drives, not only the Windows one.'));
     if (wipe.macOlder && starts) {
       steps.push(step('sign_out_mac', 'Sign out of Apple services', `Sign out of iCloud, then open Messages and sign out there too.${system === 'macos_10_14_or_older' || system === 'macos_not_sure' ? ' On macOS Mojave or older, open iTunes and choose Account, Authorisations, Deauthorise This Computer.' : ''}`));
     }
     steps.push(step('unplug_backup_drive', 'Unplug the backup drive', 'Unplug every external drive and USB stick, so the wipe can’t touch them. Plug a laptop into the mains.'));
     steps.push(step('wipe', wipe.macOlder || wipe.eraseAll ? 'Erase the Mac' : system === 'chromebook' ? 'Reset the Chromebook' : 'Wipe the PC', wipe.text));
-    if (wipe.macOlder && !starts) { sources.push('mac_remove'); steps.push(step('remove_from_apple_account', 'Remove it from your Apple Account', 'If you couldn’t sign out on the Mac itself, leave it switched off after the erase. On another device, sign in at icloud.com/find, choose the Mac, then Remove This Device. The next owner is locked out until you do.')); }
-    if (windows && uses('microsoft_account')) { steps.push(step('unlink_microsoft_account', 'Remove it from your Microsoft account', maybe('microsoft_account', 'On another device, sign in at account.microsoft.com/devices, choose this PC and remove it.'))); sources.push('unlink_pc'); }
+    if (wipe.macOlder && !starts) { sources.push('mac_remove'); steps.push(step('remove_from_apple_account', isMine ? 'Remove it from your Apple Account' : 'Remove it from the owner’s Apple Account', `If you couldn’t sign out on the Mac itself, leave it switched off after the erase. On another device, sign in at icloud.com/find, choose the Mac, then Remove This Device. The next owner is locked out until you do.${isMine ? '' : ' If you can’t sign in as the owner, ask Apple to remove the lock.'}`)); }
   } else {
-    if (starts && uses('adobe')) { steps.push(step('deactivate_adobe', 'Sign out of Adobe apps', maybe('adobe', 'Open any Adobe app, then Help, then Sign Out. This signs you out of all Adobe apps on this computer.'))); sources.push('adobe'); }
     steps.push(step('destroy_drive', 'Have the drive destroyed', wipe.text));
   }
+  if (windows && system !== 'windows_7_or_older' && uses('microsoft_account')) { steps.push(step('unlink_microsoft_account', 'Remove it from your Microsoft account', maybe('microsoft_account', 'On another device, sign in at account.microsoft.com/devices, choose this PC and remove it.'))); sources.push('unlink_pc'); }
   sources.push(...wipe.sources);
 
   const keepBack = wipe.destroy || wipe.row === 6 || (wipe.row === 3 && system === 'windows_8');

@@ -40,12 +40,12 @@ function support(nation) {
   return { england, wales: england, scotland, northern_ireland: ni, not_sure: `${england} (England and Wales), ${scotland}, or ${ni}` }[nation];
 }
 
-function cleaning({ device, owner, broken }) {
-  if (owner === 'work_or_school') return 'Don’t clean it yourself. Leave it to the IT team, and keep it offline until they have looked.';
+function cleaning({ device, owner, broken, suspect }) {
+  if (owner === 'work_or_school') return 'Don’t clean it yourself. Take it offline and leave it to the IT team.';
   const ask = { someone_elses: 'Ask the owner first. ', not_sure: 'If it belongs to work or a school, leave it to their IT team. ' }[owner] ?? '';
   if (!broken) {
     const scan = { computer: ' Then run an antivirus scan.', phone_or_tablet: '' }[device] ?? ' If it is a computer, run an antivirus scan too.';
-    return `${ask}Install any updates and remove anything you don’t recognise.${scan} If you find signs that someone got in, ask again, because it needs a deeper clean.`;
+    return `${ask}${suspect ? 'Remove anything you don’t recognise. Then go back online and install any updates.' : 'Install any updates and remove anything you don’t recognise.'}${scan} If you find signs that someone got in, ask again, because it needs a deeper clean.`;
   }
   const phone = 'Save your photos, contacts and evidence. Check you know your Apple or Google password and can still get sign-in codes. Then do a factory reset.';
   const computer = 'Note the name of the program the scammer used, then remove it. Go back online for updates and run a full antivirus scan. If that can’t clean it, copy your files off and then wipe it.';
@@ -95,7 +95,7 @@ export function buildPlan(input) {
   }
   if (work) add(step('Now', 'tell_work_it', 'Tell the IT team', 'Ring your work or school IT team now. They can protect other people too.'));
 
-  if (unsafe && owner === 'someone_elses') add(step('Now', 'tell_owner', 'Tell the owner of the device', 'Their saved passwords and banking could be at risk too. They should ring their own bank and change their passwords.'));
+  if (unsafe && owner === 'someone_elses' && !helping) add(step('Now', 'tell_owner', 'Tell the owner of the device', 'Their saved passwords and banking could be at risk too. They should ring their own bank and change their passwords.'));
 
   const waits = unsafe && !safeDevice;
   const secure = did('shared_password') || did('shared_bank_login') || unsafe || unsure
@@ -109,7 +109,7 @@ export function buildPlan(input) {
     const [text, facts] = reporting(nation);
     add(step('Today', 'report', 'Report it', text), ...facts);
   }
-  if (unsafe || link) add(step('Today', 'clean_device', work ? 'Leave the device for the IT team' : broken ? 'Clean the device' : 'Check the device', cleaning({ device, owner, broken })), 'clean_device');
+  if (unsafe || link) add(step('Today', 'clean_device', work ? 'Leave the device for the IT team' : broken ? 'Clean the device' : 'Check the device', cleaning({ device, owner, broken, suspect })), 'clean_device');
   if (secure && waits) steps.push(secure); // With no other safe device, passwords come after the clean-up.
 
   if (did('sent_identity_documents') || unsure) add(step('This week', 'cifas', 'Consider Cifas Protective Registration', `${unsure && !did('sent_identity_documents') ? 'If ID or personal details were shared, it' : 'It'} asks lenders to make extra checks before opening credit in your name. It costs ${FACTS.cifas.value}.`), 'cifas');
@@ -121,6 +121,7 @@ export function buildPlan(input) {
   if (link) { notes.push(`Forward a scam text to ${FACTS.forward_scams.value.text} and a scam email to ${FACTS.forward_scams.value.email}.`); sources.push('forward_scams'); }
   if (link && what.size === 0) notes.push('If you typed anything in after opening the link, say what it was, because the plan changes.');
   if (helping) notes.push('“You” here means the person who was scammed. Stay with them if you can.');
+  if (helping && unsafe && owner === 'someone_elses') notes.push('If the device belongs to someone else, tell them too, because their passwords and banking could be at risk.');
   if (did('paid_someone') || did('shared_card_details') || did('moved_money_to_own_account')) notes.push('Ask about the refund rules next, because time limits apply.');
 
   const ask = [];
@@ -259,6 +260,8 @@ function unauthorised(input, today) {
   const deadline = from && addMonths(from, FACTS.unauthorised_months.value);
   let status = deadline ? state(deadline, today) : 'date_needed';
   if (status === 'passed' && last && state(addMonths(last, FACTS.unauthorised_months.value), today) !== 'passed') status = 'passed_for_first';
+  if (status === 'passed' && first && !last) status = 'passed_for_first';
+  const anyCard = how === 'not_sure' ? ['This limit is for payments from a bank account. Credit cards have different rules, so don’t assume you are too late.'] : [];
   return {
     rule: 1, status, deadline,
     headline: !deadline ? 'Ring your bank now and say you didn’t make the payment' : status === 'passed_for_first' ? `Ring your bank today. The limit for the first payment passed on ${longDate(deadline)}, but later ones may still be open` : say[status](deadline),
@@ -269,10 +272,11 @@ function unauthorised(input, today) {
     ],
     notes: [
       ...(deadline && first && last && first !== last ? [`The date is for the first payment, made on ${longDate(first)}. Each later payment has its own limit, and the limit for the last one is ${lastLimit === today ? 'today' : longDate(lastLimit)}.`] : []),
+      ...anyCard,
       ...(deadline && !first ? ['This assumes one payment. If there was an earlier payment, its limit runs out sooner.'] : []),
       ...(status === 'passed' || status === 'passed_for_first' ? [lateNote] : []),
     ],
-    ask: deadline ? [] : ['When was the first payment made?'],
+    ask: [...(deadline ? [] : ['When was the first payment made?']), ...(first && !last ? ['When was the last payment made?'] : [])],
     sources: ['unauthorised_months', 'ombudsman_months'],
   };
 }
@@ -295,8 +299,8 @@ export function checkRefund(input, today = ukToday()) {
   return finish({
     rule: 2, status: a.status, deadline,
     headline: b.status === 'act_now' || !deadline ? 'Ring your bank or card company today. Some time limits are short' : a.headline,
-    reason: 'Different rules apply depending on whether you made the payment, so let the bank work that out. Work to the earlier limit.',
-    steps: [refundStep('ring_bank', 'Ring your bank or card company now', 'Say “I’m not sure I authorised this payment, please investigate it”.'), ...other, complain],
+    reason: `Different rules apply depending on whether you made the payment, so let the bank work that out.${deadline && deadline >= today ? ' Work to the earlier limit.' : ''}`,
+    steps: [refundStep('ring_bank', 'Ring your bank or card company now', 'Say “I’m not sure I authorised this payment, please investigate it”.'), ...other, ...(other.some((x) => x.id === 'ombudsman') ? [] : [complain])],
     notes: [
       `If you didn’t make it: ${lower(outcome(a))}`, ...a.notes,
       `If you did make it: ${lower(outcome(b))}`, ...(b.notes ?? []),
