@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "uk.co.berkshireitservices/british-house-wifi-planner",
+  "title": "British House Wi-Fi Planner",
+  "description": "Which rooms will get weak Wi-Fi in a British house, and where to put the router or mesh units.",
+  "version": "1.0.0",
+  "websiteUrl": "https://berkshireitservices.co.uk/tools/british-house-wifi-planner/",
+  "repository": {
+    "url": "https://github.com/markkirby125/berkshire-it-mcp-servers",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://berkshireitservices.co.uk/mcp/british-house-wifi-planner"
+    }
+  ]
+}
