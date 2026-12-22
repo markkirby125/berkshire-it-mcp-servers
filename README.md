@@ -20,7 +20,9 @@ There is nothing to install, no sign-up and no API key. The tools only read what
 
 ## Connect
 
-**Claude (web, desktop or phone):** Settings > Connectors > Add custom connector, then paste a server address.
+**Claude:** open [the connectors page](https://claude.ai/customize/connectors), choose Add, then Add custom connector, and paste a server address. The free plan allows one custom connector.
+
+**ChatGPT (in a web browser):** go to Plugins, choose the plus button, then Add custom MCP server. Paste a server address and choose No authentication. It may not be offered on every plan.
 
 **Claude Code:**
 
