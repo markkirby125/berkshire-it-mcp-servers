@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "uk.co.berkshireitservices/scam-first-hour-uk",
+  "title": "Scam First Hour UK",
+  "description": "Let a scammer onto your computer? A UK plan in order: bank, 159, passwords, reporting, clean-up.",
+  "version": "1.0.0",
+  "websiteUrl": "https://berkshireitservices.co.uk/tools/scam-first-hour-uk/",
+  "repository": {
+    "url": "https://github.com/markkirby125/berkshire-it-mcp-servers",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://berkshireitservices.co.uk/mcp/scam-first-hour-uk"
+    }
+  ]
+}
