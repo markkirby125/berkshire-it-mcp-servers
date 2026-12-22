@@ -1,0 +1,21 @@
+{
+  // The four Berkshire IT Services MCP servers. A separate Worker from the website:
+  // this route takes precedence over the website for /mcp/ addresses only, and any
+  // address the Worker doesn't know is handed back to the website.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "bits-mcp",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  // No request logs: what people ask is not kept.
+  "observability": { "enabled": false },
+  "routes": [
+    { "pattern": "berkshireitservices.co.uk/mcp/*", "zone_name": "berkshireitservices.co.uk" }
+  ],
+  // About 300 messages a minute for each connection address. Many people using the
+  // same AI app share an address, so a low limit would block real users.
+  "ratelimits": [
+    { "name": "RATE_LIMITER", "namespace_id": "4401", "simple": { "limit": 300, "period": 60 } }
+  ]
+}
